@@ -207,6 +207,57 @@ async def test_daily_indices_fall_back_independently_when_today_is_partial(
 
 
 @pytest.mark.asyncio
+async def test_daily_solar_indices_keep_zero_and_ignore_future_days(
+    hass, monkeypatch
+) -> None:
+    """Zero is observed data; the next day's values must never leak backwards."""
+    fact = _dataset(
+        Day(date=date(2026, 10, 22), f10=130, sn=70),
+        Day(date=date(2026, 10, 23), f10=0, sn=0),
+        Day(date=date(2026, 10, 24), f10=999, sn=999),
+    )
+
+    data = await _update_with(
+        monkeypatch,
+        hass,
+        {
+            "kp": fact,
+            "kpf": UpdateFailed("missing"),
+            "kpm": UpdateFailed("missing"),
+            "kpfl": UpdateFailed("missing"),
+        },
+    )
+
+    assert data["f10"] == 0
+    assert data["sn"] == 0
+
+
+@pytest.mark.asyncio
+async def test_daily_solar_indices_are_missing_when_no_observation_exists(
+    hass, monkeypatch
+) -> None:
+    """Do not fabricate observations when the available days contain nulls."""
+    fact = _dataset(
+        Day(date=date(2026, 10, 22), f10=None, sn=None),
+        Day(date=date(2026, 10, 23), f10=None, sn=None),
+    )
+
+    data = await _update_with(
+        monkeypatch,
+        hass,
+        {
+            "kp": fact,
+            "kpf": UpdateFailed("missing"),
+            "kpm": UpdateFailed("missing"),
+            "kpfl": UpdateFailed("missing"),
+        },
+    )
+
+    assert data["f10"] is None
+    assert data["sn"] is None
+
+
+@pytest.mark.asyncio
 async def test_stale_forecast_day_does_not_become_tomorrow(hass, monkeypatch) -> None:
     fact = _dataset(
         Day(date=date(2026, 10, 23), ap=9, f10=106, max_kp=2.0, slots={12: 2.0})
