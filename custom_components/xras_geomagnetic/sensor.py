@@ -178,7 +178,8 @@ SENSORS: tuple[XrasSensorDescription, ...] = (
     XrasSensorDescription(
         key="sn",
         icon="mdi:white-balance-sunny",
-        state_class=SensorStateClass.MEASUREMENT,
+        # Daily SN is a derived index aggregated from observations, not a
+        # measurement of the current moment; do not generate misleading LTS.
         suggested_display_precision=0,
         entity_registry_enabled_default=False,
         value_fn=lambda data: data.get("sn"),
