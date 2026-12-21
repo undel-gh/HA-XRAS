@@ -535,6 +535,15 @@ dependency allows newer versions without an upper bound, while modern
 `pycares` is already incompatible with the cleanup check in the old test
 harness.
 
+The three 2026-era test profiles also pin `habluetooth==9.0.0`. On
+2026-12-21, an unbounded transitive dependency resolved to `habluetooth
+10.0.1`, which removed `habluetooth.util.recover_adapter`. The pinned legacy
+and first-party pytest harnesses still patch that function in their common
+Bluetooth fixture, causing all 113 tests to error during setup. The prior
+day's scheduled run passed with `9.0.0` on identical integration code.
+This pin applies only to CI/test environments; it is not a runtime dependency
+of HA-XRAS. Revisit it when updating Home Assistant and the matching harness.
+
 Fixtures in `tests/fixtures/` cover JSON/TXT, reverse date order, string
 `"null"` values, named time zones, and regional slot phase (including UTC+07
 with `h00` as a continuity point).
@@ -1105,6 +1114,17 @@ custom integrations по умолчанию. Старые профили про�
 Minimum-профиль дополнительно фиксирует `pycares==4.5.0`: у HA 2024.12.0
 зависимость допускает более новые версии без верхней границы, а современный
 `pycares` уже несовместим с cleanup-проверкой старого тестового harness.
+
+Три профиля HA поколения 2026 также фиксируют `habluetooth==9.0.0`.
+21 декабря 2026 года без ограничения транзитивной зависимости установился
+`habluetooth 10.0.1`, в котором удалена функция
+`habluetooth.util.recover_adapter`. Старые и новые pytest harness для
+закреплённых версий Home Assistant всё ещё подменяют эту функцию в общей
+Bluetooth-фикстуре, из-за чего все 113 тестов завершались ошибкой ещё
+при подготовке окружения. Накануне идентичный код успешно тестировался с
+`9.0.0`. Этот pin действует только для CI/тестирования и не является
+runtime-зависимостью HA-XRAS. При обновлении Core и тестового пакета
+ограничение следует пересмотреть.
 
 Фикстуры в `tests/fixtures/` покрывают JSON/TXT, обратный порядок дат,
 строковые `"null"`, именованные часовые зоны и региональную фазу слотов
