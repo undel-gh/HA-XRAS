@@ -1,2 +1,7 @@
 # Latest stable Home Assistant at the time this matrix was introduced: 2026.10.4.
 pytest-homeassistant-custom-component==0.13.375
+
+# 2026-12-21: habluetooth 10.0.1 removed util.recover_adapter, which the
+# HA 2026.10 pytest harness patches during fixture setup. This exact
+# version passed the 2026-12-20 scheduled CI for HA 2026.10.4.
+habluetooth==9.0.0
