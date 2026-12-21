@@ -12,6 +12,7 @@ def test_forecasts_and_aggregates_do_not_claim_measurement_state_class() -> None
     descriptions = {description.key: description for description in SENSORS}
     for key in (
         "ap",
+        "sn",
         "kp_max_today",
         "kp_max_month",
         "storm_days_month",
@@ -29,10 +30,12 @@ def test_geomagnetic_binary_sensors_have_no_explicit_device_class() -> None:
     assert issubclass(_Base, Entity)
 
 
-def test_latest_solar_observations_remain_measurements() -> None:
-    """F10.7/SN are latest reported observations, not daily Ap aggregates."""
+def test_measured_f10_and_current_kp_retain_measurement_state_class() -> None:
+    """F10.7 is measured flux; daily SN is a composite index (checked above)."""
     from homeassistant.components.sensor import SensorStateClass
 
     descriptions = {description.key: description for description in SENSORS}
-    for key in ("f10", "sn", "kp_current"):
+    for key in ("f10", "kp_current"):
         assert descriptions[key].state_class is SensorStateClass.MEASUREMENT
+    assert descriptions["f10"].native_unit_of_measurement == "s.f.u."
+    assert descriptions["sn"].entity_registry_enabled_default is False

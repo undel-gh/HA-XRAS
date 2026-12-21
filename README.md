@@ -247,15 +247,27 @@ Long-Term Statistics already imported into Recorder.
 | `storm` | Binary sensor: `on` when Kp ≥ 5 in the current valid interval |
 | `storm_forecast` | Binary sensor: `on` if Kp ≥ 5 is forecast within the next 24 hours |
 
-Daily `Ap` is the average of eight three-hour `ap` indices, so it is not
-declared as `state_class: measurement`: it is a daily aggregate, not a current
-measurement. `F10.7` and `SN` retain `measurement` as the latest available
-observed values. For all three values, if there is no new row for today, the
-integration may show the latest available value from a previous day: this is
-not a forecast and does not guarantee that the value is current for today.
-After `state_class` is removed from `Ap`, new Long-Term Statistics are no
-longer generated for this sensor; values already recorded by Recorder are
-retained.
+Daily `Ap` is an aggregate of eight three-hour `ap` indices, and
+`SN` is a composite daily sunspot index derived from observatories' counts.
+Neither is a measurement of the current moment, so neither declares
+`state_class: measurement`. Existing Long-Term Statistics previously written
+for `Ap` or `SN` are not deleted by this integration; new automatic
+statistics are no longer compiled for either sensor.
+
+`F10.7` is a physically measured 10.7 cm solar radio flux, reported daily by
+XRAS, and retains `state_class: measurement` to preserve its established
+Recorder history. However, the XRAS record specifies a **day**, not the exact
+observation time. Home Assistant's hourly `F10.7` mean/min/max summarize the
+**latest reported sensor value held over time**, not independent hourly solar
+observations or an authoritative daily flux average.
+
+For `Ap`, `F10.7`, and `SN`, the coordinator independently uses the newest
+non-null value from a source date no later than today. Thus, if today's entry
+is missing, a displayed value may come from a previous day. No unchanged
+number or polling timestamp proves a new observation, and `F10.7` long-term
+statistics can reflect such stale carry-forward periods. These values are
+observations/indices, not forecasts; only the separate `forecast` attribute
+contains a prediction.
 
 The current Kp sensor has `measured_at` and `valid_until` attributes. At a slot
 boundary, the integration does not publish an artificial intermediate
@@ -831,14 +843,28 @@ Long-Term Statistics из Recorder.
 | `storm` | Бинарный сенсор: `on` при Kp ≥ 5 в текущем валидном интервале |
 | `storm_forecast` | Бинарный сенсор: `on`, если Kp ≥ 5 прогнозируется в ближайшие 24 ч |
 
-Суточный `Ap` — среднее восьми трёхчасовых индексов `ap`, поэтому он не
-объявлен `state_class: measurement`: это агрегат за сутки, а не текущее
-измерение. `F10.7` и `SN` сохраняют `measurement` как последние доступные
-наблюдательные показатели. Для всех трёх значений при отсутствии новой строки
-за сегодня интеграция может показывать последнее доступное значение за
-предыдущие сутки: это не прогноз и не гарантия свежести за текущий день.
-После удаления `state_class` у `Ap` новая Long-Term Statistics этого
-сенсора не формируется; уже записанные значения Recorder сохраняются.
+Суточный `Ap` — агрегат восьми трёхчасовых индексов `ap`, а `SN` —
+расчётный суточный индекс числа солнечных пятен, сводимый из наблюдений.
+Ни один из них не является измерением текущего момента, поэтому оба
+не объявлены `state_class: measurement`. Ранее сохранённая в Recorder
+долгосрочная статистика `Ap` и `SN` интеграцией не удаляется, однако новые
+автоматические статистические записи для этих сенсоров не создаются.
+
+`F10.7` — физически измеряемый поток солнечного радиоизлучения на длине
+волны 10,7 см. XRAS публикует его по дням. У сенсора сохранён
+`state_class: measurement`, чтобы не прерывать уже накопленную историю
+Recorder. Но XRAS указывает **дату**, а не точное время наблюдения:
+почасовые mean/min/max Home Assistant характеризуют **последнее опубликованное
+значение, удерживаемое сенсором**, а не независимые измерения каждый час
+или официальное среднесуточное значение потока.
+
+Для `Ap`, `F10.7` и `SN` координатор независимо использует последнее
+непустое значение с датой не позднее текущего дня. Если запись за сегодня
+отсутствует, отображаемое значение может относиться к предыдущим суткам.
+Неизменившееся число или время опроса не доказывают появления нового
+наблюдения; долгосрочная статистика `F10.7` также может включать периоды
+такого переноса устаревшего значения. Это не прогноз: прогнозные значения
+находятся только в отдельном атрибуте `forecast`.
 
 У текущего Kp есть атрибуты `measured_at` и `valid_until`. На границе слота
 интеграция не публикует искусственный промежуточный `unknown`: после небольшой
